@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Rock Show — Plano de Tráfego Pago 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;
+  --card:#121212;
+  --card2:#1a1a1a;
+  --red:#E53935;
+  --red-glow:rgba(229,57,53,0.18);
+  --red-border:rgba(229,57,53,0.35);
+  --orange:#FF6D3B;
+  --white:#FFFFFF;
+  --gray:#A0A0A0;
+  --muted:#484848;
+  --border:rgba(255,255,255,0.07);
+  --green:#22C55E;
+  --green-dim:rgba(34,197,94,0.1);
+  --green-border:rgba(34,197,94,0.28);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ── SLIDES ── */
+.deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:72px 100px;
+  opacity:0;pointer-events:none;
+  transition:opacity .55s ease,transform .55s ease;
+  transform:translateX(40px);
+}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.slide.exit-left{opacity:0;transform:translateX(-40px)}
+
+/* ── CHROME ── */
+.chrome-logo{
+  position:fixed;top:28px;left:100px;
+  font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;color:var(--red);
+  z-index:200;
+}
+.chrome-counter{
+  position:fixed;top:28px;right:100px;
+  font-size:12px;letter-spacing:3px;color:var(--muted);
+  z-index:200;
+}
+.nav-btn{
+  position:fixed;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--border);background:rgba(255,255,255,0.04);
+  color:var(--white);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s;z-index:200;
+}
+.nav-btn:hover{background:var(--red);border-color:var(--red)}
+#btn-prev{left:28px}
+#btn-next{right:28px}
+.dots{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  display:flex;gap:7px;z-index:200;
+}
+.dot{width:6px;height:6px;border-radius:3px;background:var(--muted);cursor:pointer;transition:width .3s,background .3s}
+.dot.on{width:22px;background:var(--red)}
+
+/* ── TYPOGRAPHY ── */
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:var(--red);margin-bottom:14px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:100px;line-height:.93;letter-spacing:2px}
+h2{font-family:'Bebas Neue',sans-serif;font-size:54px;letter-spacing:2px;line-height:1}
+h3{font-size:16px;font-weight:700}
+p{font-size:14px;line-height:1.65;color:var(--gray)}
+.accent{color:var(--red)}
+
+/* ── ATOMS ── */
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.5px}
+.tag-red{background:var(--red-glow);color:var(--red);border:1px solid var(--red-border)}
+.tag-green{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.tag-gray{background:rgba(255,255,255,0.05);color:var(--gray);border:1px solid var(--border)}
+.tag-orange{background:rgba(255,109,59,0.13);color:var(--orange);border:1px solid rgba(255,109,59,0.3)}
+.rule{width:52px;height:3px;background:var(--red);border-radius:2px;margin:20px 0}
+.hdivider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);margin:24px 0}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px}
+.card-red{background:var(--red-glow);border:1px solid var(--red-border);border-radius:16px;padding:28px}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%}
+.metric-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:6px}
+.metric-card.hi{background:var(--red-glow);border-color:var(--red-border)}
+.metric-label{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.metric-value{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:1px;line-height:1;color:var(--white)}
+.metric-card.hi .metric-value{color:var(--red)}
+.metric-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── BAR CHART ── */
+.bar-list{width:100%;display:flex;flex-direction:column;gap:14px}
+.bar-row{display:grid;grid-template-columns:220px 1fr 90px;align-items:center;gap:14px}
+.bar-name{font-size:13px;font-weight:500;color:var(--gray);text-align:right;line-height:1.3}
+.bar-track{height:10px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red),var(--orange));width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.bar-num{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--white)}
+
+/* ── FUNNEL ── */
+.funnel-wrap{width:100%;display:flex;flex-direction:column;gap:6px}
+.f-row{display:flex;align-items:stretch;gap:12px}
+.f-bar{border-radius:10px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex:1;transition:transform .2s}
+.f-bar:hover{transform:scale(1.005)}
+.f-label{font-size:13px;font-weight:700}
+.f-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:3px}
+.f-right{text-align:right}
+.f-pct{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px}
+.f-desc{font-size:11px;opacity:.6;margin-top:2px}
+.f-meta{width:200px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.f-meta span{font-size:11px;color:var(--muted)}
+.f-meta strong{font-size:12px;color:var(--gray)}
+
+/* ── CAMPAIGN ROWS ── */
+.camp-list{width:100%;display:flex;flex-direction:column;gap:8px}
+.camp-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:16px;padding:13px 20px;background:var(--card);border:1px solid var(--border);border-radius:11px;transition:border-color .2s}
+.camp-row:hover{border-color:rgba(229,57,53,.3)}
+.camp-row.new{border-color:rgba(255,109,59,.25);background:rgba(255,109,59,.04)}
+.camp-name{font-size:14px;font-weight:500}
+.camp-day{font-size:12px;color:var(--muted)}
+.camp-budget{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px}
+.camp-roas{font-size:12px;font-weight:700}
+.roas-hot{color:var(--green)}
+.roas-warm{color:#86efac}
+.roas-new{color:var(--orange)}
+
+/* ── TIMELINE ── */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+.t-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 16px;position:relative;overflow:hidden}
+.t-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--orange))}
+.t-week{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+.t-item{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--gray);line-height:1.45;margin-bottom:7px}
+.t-item::before{content:'→';color:var(--red);flex-shrink:0;font-size:10px;margin-top:2px}
+
+/* ── PROJECTION ── */
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%}
+.proj-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:8px}
+.proj-card.big{background:var(--red-glow);border-color:var(--red-border)}
+.proj-month{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.proj-value{font-family:'Bebas Neue',sans-serif;font-size:68px;line-height:1;letter-spacing:1px}
+.proj-card.big .proj-value{color:var(--red)}
+.proj-roas{display:flex;align-items:center;gap:8px;margin-top:4px}
+.proj-roas-num{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:var(--green)}
+.proj-roas-label{font-size:12px;color:var(--muted)}
+.proj-invest{font-size:13px;color:var(--muted);margin-top:6px}
+.proj-invest span{color:var(--white);font-weight:600}
+
+/* ── GROWTH CHART ── */
+.growth-wrap{width:100%;display:flex;flex-direction:column;gap:0}
+.growth-bars{display:flex;align-items:flex-end;justify-content:center;gap:20px;height:180px;padding:0 10px}
+.g-col{display:flex;flex-direction:column;align-items:center;gap:0;flex:1}
+.g-val{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--white);letter-spacing:1px;margin-bottom:6px;text-align:center}
+.g-outer{width:100%;border-radius:8px 8px 0 0;overflow:hidden;background:rgba(255,255,255,.04);height:140px;display:flex;align-items:flex-end}
+.g-inner{width:100%;background:linear-gradient(180deg,var(--red),rgba(229,57,53,.25));border-radius:8px 8px 0 0;height:0;transition:height 1.4s cubic-bezier(.16,1,.3,1)}
+.g-inner.hot{background:linear-gradient(180deg,var(--orange),rgba(255,109,59,.25))}
+.growth-labels{display:flex;justify-content:center;gap:20px;padding:0 10px;margin-top:10px}
+.g-label{flex:1;text-align:center;padding-top:10px;border-top:1px solid var(--border)}
+.g-month{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.g-budget{font-size:11px;color:var(--red);font-weight:600;margin-top:3px}
+
+/* ── ACTION LIST ── */
+.action-list{width:100%;display:flex;flex-direction:column;gap:10px}
+.a-row{display:flex;align-items:flex-start;gap:16px;padding:15px 20px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.a-num{width:30px;height:30px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;flex-shrink:0;margin-top:1px}
+.a-text{font-size:14px;line-height:1.55}
+.a-text strong{color:var(--white)}
+.a-text span{color:var(--gray)}
+
+/* ── COVER ── */
+.cover-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.cover-glow{position:absolute;bottom:-20%;left:-10%;width:70%;height:70%;background:radial-gradient(ellipse,rgba(229,57,53,.2) 0%,transparent 65%);filter:blur(40px)}
+.cover-glow2{position:absolute;top:-30%;right:-10%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(229,57,53,.08) 0%,transparent 65%);filter:blur(60px)}
+.cover-lines{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 79px,rgba(255,255,255,.02) 80px),repeating-linear-gradient(90deg,transparent,transparent 79px,rgba(255,255,255,.02) 80px)}
+.cover-content{position:relative;z-index:1}
+.cover-title-wrap{margin:6px 0 24px}
+.cover-brand{font-size:18px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--white);margin-bottom:28px;opacity:.6}
+.cover-tags{display:flex;gap:10px;flex-wrap:wrap}
+.cover-prepared{position:absolute;bottom:72px;right:100px;text-align:right;z-index:1}
+.cover-prepared span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+/* ── GRID UTILS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;width:100%}
+
+/* ── SECTION HEADER ── */
+.sec-header{width:100%;margin-bottom:28px}
+
+/* ── PROB/OPP ── */
+.po-list{display:flex;flex-direction:column;gap:8px}
+.po-item{display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-radius:10px;font-size:13px;line-height:1.5}
+.po-prob{background:rgba(229,57,53,.07);border:1px solid rgba(229,57,53,.2);color:#fca5a5}
+.po-opp{background:var(--green-dim);border:1px solid var(--green-border);color:#86efac}
+.po-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+.po-prob .po-icon{background:rgba(229,57,53,.2)}
+.po-opp .po-icon{background:rgba(34,197,94,.2)}
+
+/* ── TOTAL STRIP ── */
+.total-strip{background:var(--red-glow);border:1px solid var(--red-border);border-radius:12px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px}
+.ts-label{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red)}
+.ts-val{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;color:var(--white)}
+.ts-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+
+<!-- CHROME -->
+<div class="chrome-logo">THE ROCK SHOW</div>
+<div class="chrome-counter" id="counter">01 / 10</div>
+<button class="nav-btn" id="btn-prev">&#8592;</button>
+<button class="nav-btn" id="btn-next">&#8594;</button>
+<div class="dots" id="dots"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ═══════════════════════════════════ SLIDE 01 · COVER -->
+  <div class="slide active" id="s0">
+    <div class="cover-bg">
+      <div class="cover-glow"></div>
+      <div class="cover-glow2"></div>
+      <div class="cover-lines"></div>
+    </div>
+    <div class="cover-content">
+      <div class="eyebrow">Meta Ads · Estratégia de Crescimento</div>
+      <div class="cover-title-wrap">
+        <h1>PLANO DE<br>TRÁFEGO<br><span class="accent">PAGO</span></h1>
+      </div>
+      <div class="cover-brand">The Rock Show</div>
+      <div class="cover-tags">
+        <span class="tag tag-red">Junho — Julho 2026</span>
+        <span class="tag tag-gray">Meta Ads · Facebook & Instagram</span>
+        <span class="tag tag-gray">E-commerce · Camisetas de Rock</span>
+      </div>
+    </div>
+    <div class="cover-prepared">
+      <span>Estratégia de Tráfego Pago</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 02 · DIAGNÓSTICO -->
+  <div class="slide" id="s1">
+    <div class="sec-header">
+      <div class="eyebrow">Diagnóstico · Dados Reais da Conta</div>
+      <h2>ONDE ESTAMOS HOJE</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Compras atribuídas</div>
+        <div class="metric-value">~400</div>
+        <div class="metric-sub">Jan — Jun 2026</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Receita atribuída</div>
+        <div class="metric-value">~R$75k</div>
+        <div class="metric-sub">Receita atribuída · Jan–Jun 2026</div>
+      </div>
+      <div class="metric-card hi">
+        <div class="metric-label">ROAS médio da conta</div>
+        <div class="metric-value">9x</div>
+        <div class="metric-sub">Retorno sobre o investimento</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Investimento mensal atual</div>
+        <div class="metric-value">R$2k</div>
+        <div class="metric-sub">Concentrado em 2 campanhas</div>
+      </div>
+    </div>
+    <div class="hdivider"></div>
+    <div class="g2" style="margin-top:4px">
+      <div class="card">
+        <h3 style="margin-bottom:10px">O que está funcionando</h3>
+        <p>Em 2026, as campanhas ativas entregam ROAS acima de 8x na campanha principal e 14.5x no remarketing. Base de compradores consolidada e pixel bem treinado para otimização de compras.</p>
+      </div>
+      <div class="card" style="border-color:rgba(229,57,53,.25)">
+        <h3 style="margin-bottom:10px;color:var(--red)">O problema central</h3>
+        <p>Budget de R$2.000 concentrado em apenas 2 campanhas. O remarketing tem grande potencial de melhoria com novos criativos e segmentações de audiência. Campanhas de alto ROAS pausadas sem reposição.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 03 · ROAS POR CAMPANHA -->
+  <div class="slide" id="s2">
+    <div class="sec-header">
+      <div class="eyebrow">Análise · Performance Histórica</div>
+      <h2>ROAS POR CAMPANHA</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="bar-list" style="margin-bottom:24px">
+      <div class="bar-row">
+        <div class="bar-name">Remarketing_Março</div>
+        <div class="bar-track"><div class="bar-fill" data-w="90"></div></div>
+        <div class="bar-num" style="color:var(--green)">14.5x</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name">LimpBizkit · Ref. Dez/25 <span style="font-size:10px;color:var(--muted)">(reativar em Jun/26)</span></div>
+        <div class="bar-track"><div class="bar-fill" data-w="70"></div></div>
+        <div class="bar-num" style="color:var(--green)">11.2x</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name">VendaDireta_Site_TRS</div>
+        <div class="bar-track"><div class="bar-fill" data-w="52"></div></div>
+        <div class="bar-num">8.2x</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name">Catálogo Dinâmico</div>
+        <div class="bar-track"><div class="bar-fill" data-w="25"></div></div>
+        <div class="bar-num" style="color:var(--muted)">4.0x</div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <div class="tag tag-red" style="margin-bottom:12px">Problema crítico</div>
+        <h3 style="margin-bottom:8px">Remarketing com espaço para crescer</h3>
+        <p>Reestruturar com novos criativos e janelas de audiência pode elevar o ROAS do remarketing significativamente acima do atual.</p>
+      </div>
+      <div class="card">
+        <div class="tag tag-green" style="margin-bottom:12px">Oportunidade</div>
+        <h3 style="margin-bottom:8px">LimpBizkit pausada</h3>
+        <p>Campanha com ROAS de 11.2x foi pausada. Reativar é a ação com maior retorno imediato disponível na conta.</p>
+      </div>
+      <div class="card">
+        <div class="tag tag-orange" style="margin-bottom:12px">Novo lançamento</div>
+        <h3 style="margin-bottom:8px">Linkin Park</h3>
+        <p>Produto disponível no site. Banda em momento cultural enorme em 2026. Nenhuma campanha ativa — gap estratégico.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 04 · PROBLEMAS & OPORTUNIDADES -->
+  <div class="slide" id="s3">
+    <div class="sec-header">
+      <div class="eyebrow">Diagnóstico · Cenário Atual</div>
+      <h2>PROBLEMAS &amp; OPORTUNIDADES</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="g2">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:12px">O que precisa corrigir</div>
+        <div class="po-list">
+          <div class="po-item po-prob"><div class="po-icon">✕</div>Remarketing com potencial de melhoria — novos criativos e segmentações podem ampliar o retorno</div>
+          <div class="po-item po-prob"><div class="po-icon">✕</div>Funil sem topo: sem tráfego frio novo, o remarketing seca em semanas</div>
+          <div class="po-item po-prob"><div class="po-icon">✕</div>LimpBizkit pausada — campanha com ROAS 11x sem razão para estar desligada</div>
+          <div class="po-item po-prob"><div class="po-icon">✕</div>Catálogo dinâmico mal segmentado — ROAS de 4x quando deveria ser 10x+</div>
+          <div class="po-item po-prob"><div class="po-icon">✕</div>Budget concentrado em 2 campanhas — sem diversificação de fontes</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:12px">O que pode ser explorado</div>
+        <div class="po-list">
+          <div class="po-item po-opp"><div class="po-icon">✓</div>Linkin Park: produto no catálogo, banda em pico de relevância, zero campanhas ativas</div>
+          <div class="po-item po-opp"><div class="po-icon">✓</div>Korn: 4 modelos no site, campanha histórica com CPC de R$0,07 — audiência quente</div>
+          <div class="po-item po-opp"><div class="po-icon">✓</div>LookAlike 1% dos compradores: audiência inexplorada com maior propensão de compra</div>
+          <div class="po-item po-opp"><div class="po-icon">✓</div>BMTH collab G.Delvox: ticket de R$239 — maior AOV do catálogo, sem campanha dedicada</div>
+          <div class="po-item po-opp"><div class="po-icon">✓</div>Catálogo de abandono reconfigurado: pode entregar CPA abaixo de R$15</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 05 · FUNIL -->
+  <div class="slide" id="s4">
+    <div class="sec-header">
+      <div class="eyebrow">Estratégia · Arquitetura do Funil</div>
+      <h2>ESTRUTURA DO FUNIL</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="funnel-wrap">
+      <div class="f-row">
+        <div class="f-bar" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)">
+          <div>
+            <div class="f-label" style="color:#a78bfa">TOPO · Reconhecimento</div>
+            <div class="f-sub">Fãs das bandas que ainda não conhecem a loja</div>
+          </div>
+          <div class="f-right">
+            <div class="f-pct" style="color:#a78bfa">~10%</div>
+            <div class="f-desc">do budget</div>
+          </div>
+        </div>
+        <div class="f-meta"><strong>Objetivo:</strong><span>Alcance / Vídeo</span><strong>Público:</strong><span>Interesses por banda</span></div>
+      </div>
+      <div style="width:2px;height:12px;background:var(--border);margin-left:30px"></div>
+      <div class="f-row">
+        <div class="f-bar" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)">
+          <div>
+            <div class="f-label" style="color:#93c5fd">MEIO · Tráfego</div>
+            <div class="f-sub">Engajadores do Instagram + Visitantes da página</div>
+          </div>
+          <div class="f-right">
+            <div class="f-pct" style="color:#93c5fd">~15%</div>
+            <div class="f-desc">do budget</div>
+          </div>
+        </div>
+        <div class="f-meta"><strong>Objetivo:</strong><span>Cliques no link / LP View</span><strong>Público:</strong><span>Fãs que engajaram</span></div>
+      </div>
+      <div style="width:2px;height:12px;background:var(--border);margin-left:30px"></div>
+      <div class="f-row">
+        <div class="f-bar" style="background:rgba(229,57,53,.08);border:1px solid var(--red-border)">
+          <div>
+            <div class="f-label" style="color:var(--red)">FUNDO · Conversão Fria</div>
+            <div class="f-sub">LookAlike de compradores + Interesses segmentados</div>
+          </div>
+          <div class="f-right">
+            <div class="f-pct" style="color:var(--red)">~50%</div>
+            <div class="f-desc">do budget</div>
+          </div>
+        </div>
+        <div class="f-meta"><strong>Objetivo:</strong><span>Compras</span><strong>Público:</strong><span>LAL 1-3% compradores</span></div>
+      </div>
+      <div style="width:2px;height:12px;background:var(--border);margin-left:30px"></div>
+      <div class="f-row">
+        <div class="f-bar" style="background:rgba(34,197,94,.07);border:1px solid var(--green-border)">
+          <div>
+            <div class="f-label" style="color:var(--green)">REMARKETING · Hot</div>
+            <div class="f-sub">Carrinho abandonado + Checkout iniciado + 7 dias</div>
+          </div>
+          <div class="f-right">
+            <div class="f-pct" style="color:var(--green)">~25%</div>
+            <div class="f-desc">do budget</div>
+          </div>
+        </div>
+        <div class="f-meta"><strong>Objetivo:</strong><span>Compras</span><strong>Público:</strong><span>Visitantes quentes 0–30 dias</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 06 · JUNHO -->
+  <div class="slide" id="s5">
+    <div class="sec-header">
+      <div class="eyebrow">Mês 1 · Junho 2026</div>
+      <h2>JUNHO <span class="accent">· R$3.000</span></h2>
+      <div class="rule"></div>
+    </div>
+    <div class="g2" style="align-items:start">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Campanhas ativas</div>
+        <div class="camp-list">
+          <div class="camp-row">
+            <div><div class="camp-name">VendaDireta_Site_TRS</div><div class="camp-day">R$35/dia · campanha base</div></div>
+            <span class="tag tag-gray">Manter</span>
+            <div class="camp-budget">R$1.050</div>
+            <div class="camp-roas roas-hot">ROAS 8x</div>
+          </div>
+          <div class="camp-row">
+            <div><div class="camp-name">Remarketing (reestruturado)</div><div class="camp-day">R$25/dia · 3 janelas de audiência</div></div>
+            <span class="tag tag-red">Corrigir</span>
+            <div class="camp-budget">R$750</div>
+            <div class="camp-roas roas-hot">ROAS 10x</div>
+          </div>
+          <div class="camp-row">
+            <div><div class="camp-name">LimpBizkit_VendaDireta</div><div class="camp-day">R$20/dia · reativação</div></div>
+            <span class="tag tag-orange">Reativar</span>
+            <div class="camp-budget">R$600</div>
+            <div class="camp-roas roas-hot">ROAS 11x</div>
+          </div>
+          <div class="camp-row">
+            <div><div class="camp-name">LinkinPark_VendaDireta</div><div class="camp-day">R$20/dia · lançamento</div></div>
+            <span class="tag tag-green">Novo</span>
+            <div class="camp-budget">R$600</div>
+            <div class="camp-roas roas-new">ROAS 6x*</div>
+          </div>
+        </div>
+        <div class="total-strip" style="margin-top:12px">
+          <div><div class="ts-label">Total Junho</div><div class="ts-sub">4 campanhas · R$100/dia</div></div>
+          <div style="text-align:right"><div class="ts-val">R$3.000</div><div class="ts-sub" style="color:var(--green)">Retorno projetado: ~R$25.500</div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Calendário semanal</div>
+        <div class="timeline" style="grid-template-columns:1fr 1fr">
+          <div class="t-card">
+            <div class="t-week">Semana 1 · 03–09/Jun</div>
+            <div class="t-item">Segmentar remarketing em 3 janelas (0–7 / 8–30 / 31–90 dias)</div>
+            <div class="t-item">Criar 3 novos criativos para o remarketing</div>
+            <div class="t-item">Reativar LimpBizkit com anúncios novos</div>
+          </div>
+          <div class="t-card">
+            <div class="t-week">Semana 2 · 10–16/Jun</div>
+            <div class="t-item">Lançar LinkinPark_VendaDireta</div>
+            <div class="t-item">Criar LookAlike 1% de compradores</div>
+            <div class="t-item">Monitorar CPA da LimpBizkit (meta &lt; R$30)</div>
+          </div>
+          <div class="t-card">
+            <div class="t-week">Semana 3 · 17–23/Jun</div>
+            <div class="t-item">Pausar criativos com CTR &lt; 1%</div>
+            <div class="t-item">Escalar 20% nas campanhas com CPA &lt; R$25</div>
+            <div class="t-item">Produzir criativos para julho</div>
+          </div>
+          <div class="t-card">
+            <div class="t-week">Semana 4 · 24–30/Jun</div>
+            <div class="t-item">Avaliar ROAS final por campanha</div>
+            <div class="t-item">Definir quais escalam em julho</div>
+            <div class="t-item">Preparar público Korn para lançamento</div>
+          </div>
+        </div>
+        <p style="margin-top:10px;font-size:11px">*Campanhas novas levam 7–14 dias para otimizar o ROAS</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 07 · JULHO -->
+  <div class="slide" id="s6">
+    <div class="sec-header">
+      <div class="eyebrow">Mês 2 · Julho 2026</div>
+      <h2>JULHO <span class="accent">· R$5.000</span></h2>
+      <div class="rule"></div>
+    </div>
+    <div class="g2" style="align-items:start">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Campanhas ativas</div>
+        <div class="camp-list">
+          <div class="camp-row">
+            <div><div class="camp-name">VendaDireta_Site_TRS</div><div class="camp-day">R$50/dia · +43% vs junho</div></div>
+            <span class="tag tag-gray">Escalar</span>
+            <div class="camp-budget">R$1.500</div>
+            <div class="camp-roas roas-hot">ROAS 8.5x</div>
+          </div>
+          <div class="camp-row">
+            <div><div class="camp-name">Remarketing</div><div class="camp-day">R$33/dia · +33% vs junho</div></div>
+            <span class="tag tag-gray">Escalar</span>
+            <div class="camp-budget">R$1.000</div>
+            <div class="camp-roas roas-hot">ROAS 12x</div>
+          </div>
+          <div class="camp-row">
+            <div><div class="camp-name">LimpBizkit_VendaDireta</div><div class="camp-day">R$27/dia · +33% vs junho</div></div>
+            <span class="tag tag-gray">Escalar</span>
+            <div class="camp-budget">R$800</div>
+            <div class="camp-roas roas-hot">ROAS 11x</div>
+          </div>
+          <div class="camp-row">
+            <div><div class="camp-name">LinkinPark_VendaDireta</div><div class="camp-day">R$27/dia · +33% vs junho</div></div>
+            <span class="tag tag-gray">Escalar</span>
+            <div class="camp-budget">R$800</div>
+            <div class="camp-roas roas-warm">ROAS 9x</div>
+          </div>
+          <div class="camp-row new">
+            <div><div class="camp-name">Korn_VendaDireta</div><div class="camp-day">R$20/dia · lançamento</div></div>
+            <span class="tag tag-green">Novo</span>
+            <div class="camp-budget">R$600</div>
+            <div class="camp-roas roas-new">ROAS 7x</div>
+          </div>
+          <div class="camp-row new">
+            <div><div class="camp-name">LookAlike 1% Compradores</div><div class="camp-day">R$10/dia · expansão</div></div>
+            <span class="tag tag-green">Novo</span>
+            <div class="camp-budget">R$300</div>
+            <div class="camp-roas roas-warm">ROAS 8x</div>
+          </div>
+        </div>
+        <div class="total-strip" style="margin-top:12px">
+          <div><div class="ts-label">Total Julho</div><div class="ts-sub">6 campanhas · R$167/dia</div></div>
+          <div style="text-align:right"><div class="ts-val">R$5.000</div><div class="ts-sub" style="color:var(--green)">Retorno projetado: ~R$47.350</div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Calendário semanal</div>
+        <div class="timeline" style="grid-template-columns:1fr 1fr">
+          <div class="t-card">
+            <div class="t-week">Semana 5 · 01–07/Jul</div>
+            <div class="t-item">Aumentar orçamentos gradualmente (máx. 20% a cada 3 dias)</div>
+            <div class="t-item">Lançar Korn_VendaDireta com 3 criativos</div>
+            <div class="t-item">Ativar LookAlike 1% compradores</div>
+          </div>
+          <div class="t-card">
+            <div class="t-week">Semana 6 · 08–14/Jul</div>
+            <div class="t-item">Avaliar Korn: CPA meta &lt; R$30</div>
+            <div class="t-item">Testar Reels 15s em LimpBizkit ou Linkin Park</div>
+            <div class="t-item">Trocar 1 criativo por campanha ativa</div>
+          </div>
+          <div class="t-card">
+            <div class="t-week">Semana 7 · 15–21/Jul</div>
+            <div class="t-item">Se LAL 1% com CPA &lt; R$30: criar LAL 2–3%</div>
+            <div class="t-item">Avaliar desempenho do remarketing e ajustar criativos se necessário</div>
+            <div class="t-item">Avaliar BMTH collab para agosto (ticket R$239)</div>
+          </div>
+          <div class="t-card">
+            <div class="t-week">Semana 8 · 22–31/Jul</div>
+            <div class="t-item">Top 3 campanhas por ROAS: reforçar</div>
+            <div class="t-item">Desligar sem culpa o que não converteu</div>
+            <div class="t-item">Mapear agosto: nova banda + escala</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;background:rgba(255,109,59,.05);border-color:rgba(255,109,59,.2)">
+          <p style="font-size:12px;color:var(--orange)"><strong style="color:var(--orange)">Regra de escala:</strong> nenhuma campanha existente sobe mais de 25% de uma vez. O crescimento de R$3k→R$5k vem principalmente das 2 novas campanhas adicionadas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 08 · PROJEÇÕES -->
+  <div class="slide" id="s7">
+    <div class="sec-header">
+      <div class="eyebrow">Retorno · Projeção de Resultado</div>
+      <h2>O QUE ESPERAR</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="proj-grid" style="margin-bottom:20px">
+      <div class="proj-card">
+        <div class="proj-month">Junho · Mês 1</div>
+        <div class="proj-value">R$25.500</div>
+        <div class="proj-roas">
+          <div class="proj-roas-num">8.5x</div>
+          <div class="proj-roas-label">ROAS médio estimado</div>
+        </div>
+        <div class="proj-invest">Investimento: <span>R$3.000</span></div>
+        <div class="proj-invest">Retorno sobre ad spend: <span>R$22.500</span></div>
+      </div>
+      <div class="proj-card big">
+        <div class="proj-month">Julho · Mês 2 (campanhas otimizadas)</div>
+        <div class="proj-value">R$47.350</div>
+        <div class="proj-roas">
+          <div class="proj-roas-num">9.5x</div>
+          <div class="proj-roas-label">ROAS médio estimado</div>
+        </div>
+        <div class="proj-invest" style="color:rgba(255,255,255,.5)">Investimento: <span style="color:var(--white)">R$5.000</span></div>
+        <div class="proj-invest" style="color:rgba(255,255,255,.5)">Retorno sobre ad spend: <span style="color:var(--white)">R$42.350</span></div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 28px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <div>
+        <div class="metric-label" style="margin-bottom:8px">Total investido (2 meses)</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px">R$8.000</div>
+      </div>
+      <div>
+        <div class="metric-label" style="margin-bottom:8px">Receita projetada (2 meses)</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;color:var(--red)">~R$72.850</div>
+      </div>
+      <div>
+        <div class="metric-label" style="margin-bottom:8px">Retorno sobre ad spend</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;color:var(--green)">~R$64.850</div>
+      </div>
+    </div>
+    <p style="margin-top:12px;font-size:11px;color:var(--muted)">* Projeções baseadas nos dados reais de 2026 da conta. Incluem período de ramp-up de novas campanhas (7–14 dias). Não incluem custos operacionais, produto e equipe.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 09 · CRESCIMENTO -->
+  <div class="slide" id="s8">
+    <div class="sec-header">
+      <div class="eyebrow">Visão de Futuro · 5 Meses</div>
+      <h2>TRILHA DE CRESCIMENTO</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="growth-wrap">
+      <div class="growth-bars">
+        <div class="g-col">
+          <div class="g-val">R$25k</div>
+          <div class="g-outer"><div class="g-inner hot" data-h="22"></div></div>
+        </div>
+        <div class="g-col">
+          <div class="g-val">R$47k</div>
+          <div class="g-outer"><div class="g-inner hot" data-h="41"></div></div>
+        </div>
+        <div class="g-col">
+          <div class="g-val">R$65k</div>
+          <div class="g-outer"><div class="g-inner" data-h="57"></div></div>
+        </div>
+        <div class="g-col">
+          <div class="g-val">R$85k</div>
+          <div class="g-outer"><div class="g-inner" data-h="74"></div></div>
+        </div>
+        <div class="g-col">
+          <div class="g-val">R$115k</div>
+          <div class="g-outer"><div class="g-inner" data-h="100"></div></div>
+        </div>
+      </div>
+      <div class="growth-labels">
+        <div class="g-label"><div class="g-month">Junho</div><div class="g-budget">R$3.000</div></div>
+        <div class="g-label"><div class="g-month">Julho</div><div class="g-budget">R$5.000</div></div>
+        <div class="g-label"><div class="g-month">Agosto</div><div class="g-budget">R$7.000</div></div>
+        <div class="g-label"><div class="g-month">Setembro</div><div class="g-budget">R$9.000</div></div>
+        <div class="g-label"><div class="g-month">Outubro</div><div class="g-budget">R$12.000</div></div>
+      </div>
+    </div>
+    <div class="hdivider"></div>
+    <div class="g3" style="margin-top:4px">
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--white)">Regra de escala</h3>
+        <p>Só aumenta o budget do mês seguinte se o ROAS do mês atual ficou acima de <strong style="color:var(--white)">8x</strong>. Crescimento puxado por performance real.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--white)">Próximas bandas</h3>
+        <p>Agosto: <strong style="color:var(--white)">BMTH collab G.Delvox</strong> (ticket R$239) + AC/DC. Setembro: Deftones + Guns N' Roses Tour.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--white)">Expansão de audiência</h3>
+        <p>A partir de agosto: LookAlike 2–3%, teste de Google Shopping para buscas de marca e nome de banda.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 10 · PRÓXIMOS PASSOS -->
+  <div class="slide" id="s9">
+    <div class="sec-header">
+      <div class="eyebrow">Ação Imediata · Esta Semana</div>
+      <h2>PRIMEIROS <span class="accent">7 DIAS</span></h2>
+      <div class="rule"></div>
+    </div>
+    <div class="g2" style="align-items:start">
+      <div class="action-list">
+        <div class="a-row">
+          <div class="a-num">1</div>
+          <div class="a-text"><strong>Reestruturar o Remarketing</strong><br><span>Segmentar em 3 janelas (0–7 / 8–30 / 31–90 dias) e lançar 3 criativos novos. Otimizar antes de escalar o orçamento.</span></div>
+        </div>
+        <div class="a-row">
+          <div class="a-num">2</div>
+          <div class="a-text"><strong>Reativar LimpBizkit_VendaDireta</strong><br><span>R$20/dia com criativos novos. ROAS comprovado de 11x — maior retorno imediato disponível na conta hoje.</span></div>
+        </div>
+        <div class="a-row">
+          <div class="a-num">3</div>
+          <div class="a-text"><strong>Lançar LinkinPark_VendaDireta</strong><br><span>R$20/dia. Produto no catálogo, banda em momento cultural único em 2026. Gap estratégico urgente.</span></div>
+        </div>
+        <div class="a-row">
+          <div class="a-num">4</div>
+          <div class="a-text"><strong>Criar audiência LookAlike 1%</strong><br><span>Exportar a base de compradores de 2026 e criar LookAlike 1% no Gerenciador. Usada nas campanhas de julho.</span></div>
+        </div>
+        <div class="a-row">
+          <div class="a-num">5</div>
+          <div class="a-text"><strong>Reconfigurar o Catálogo Dinâmico</strong><br><span>Público: AddToCart + Checkout iniciado (últimos 14 dias) sem compra. Potencial de CPA abaixo de R$15.</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card-red" style="border-radius:14px;padding:28px">
+          <div class="eyebrow" style="margin-bottom:12px">KPIs semanais</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:8px"><span style="color:var(--gray)">ROAS geral da conta</span><span style="color:var(--white);font-weight:600">Meta: &gt; 8x</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:8px"><span style="color:var(--gray)">CPA médio conversão</span><span style="color:var(--white);font-weight:600">Meta: &lt; R$30</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:8px"><span style="color:var(--gray)">Frequência remarketing</span><span style="color:var(--white);font-weight:600">Alerta: &gt; 5x</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:8px"><span style="color:var(--gray)">CTR médio dos anúncios</span><span style="color:var(--white);font-weight:600">Meta: &gt; 2%</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--gray)">CPM médio</span><span style="color:var(--white);font-weight:600">Alerta: &gt; R$20</span></div>
+          </div>
+        </div>
+        <div class="card" style="border-color:rgba(34,197,94,.2);background:var(--green-dim);display:flex;flex-direction:column;gap:14px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <span class="tag tag-green">Diária · 30 min</span>
+            </div>
+            <p style="font-size:12px">Verificar ROAS, CPA e gasto do dia por campanha. Pausar criativos com CTR abaixo de 1%. Nenhuma decisão de budget sem pelo menos 3 dias de dados.</p>
+          </div>
+          <div style="border-top:1px solid rgba(34,197,94,.15);padding-top:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <span class="tag tag-green">Semanal · 1h30</span>
+            </div>
+            <p style="font-size:12px">Toda segunda-feira: análise completa por campanha — ROAS, CPA, CPM, CTR e volume de compras. Decisões de escala, pausa ou troca de criativo. Relatório ao cliente com resumo da semana.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SLIDE 11 · CRIATIVOS & NOVAS CAMPANHAS -->
+  <div class="slide" id="s10">
+    <div class="sec-header">
+      <div class="eyebrow">Expansão · Próximos Passos Criativos</div>
+      <h2>CRIATIVOS &amp; NOVAS <span class="accent">CAMPANHAS</span></h2>
+      <div class="rule"></div>
+    </div>
+    <div class="g2" style="align-items:start;gap:28px">
+
+      <!-- CRIATIVOS -->
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Formatos de criativo recomendados</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+
+          <div class="camp-row" style="grid-template-columns:auto 1fr auto">
+            <div style="width:36px;height:36px;background:rgba(229,57,53,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🎬</div>
+            <div><div class="camp-name">Reels 15s com música da banda</div><div class="camp-day">CPM mais baixo · maior alcance orgânico · ideal para topo de funil</div></div>
+            <span class="tag tag-red">Alto impacto</span>
+          </div>
+
+          <div class="camp-row" style="grid-template-columns:auto 1fr auto">
+            <div style="width:36px;height:36px;background:rgba(34,197,94,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📸</div>
+            <div><div class="camp-name">UGC — clientes usando as peças</div><div class="camp-day">Prova social · converte até 3x mais que foto de produto · para remarketing</div></div>
+            <span class="tag tag-green">Conversão</span>
+          </div>
+
+          <div class="camp-row" style="grid-template-columns:auto 1fr auto">
+            <div style="width:36px;height:36px;background:rgba(255,109,59,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🖼️</div>
+            <div><div class="camp-name">Carrossel de coleção por banda</div><div class="camp-day">Mostrar 4–6 modelos da mesma banda · aumenta tempo de engajamento</div></div>
+            <span class="tag tag-orange">Engajamento</span>
+          </div>
+
+          <div class="camp-row" style="grid-template-columns:auto 1fr auto">
+            <div style="width:36px;height:36px;background:rgba(147,197,253,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">⏱️</div>
+            <div><div class="camp-name">Story com oferta de tempo limitado</div><div class="camp-day">Cupom de 10% off com contador · gera urgência no remarketing quente</div></div>
+            <span class="tag tag-gray">Urgência</span>
+          </div>
+
+          <div class="camp-row" style="grid-template-columns:auto 1fr auto">
+            <div style="width:36px;height:36px;background:rgba(255,109,59,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📦</div>
+            <div><div class="camp-name">Vídeo de unboxing / chegou em casa</div><div class="camp-day">Mostra qualidade do produto · reduz objeção de compra online · baixo custo de produção</div></div>
+            <span class="tag tag-orange">Confiança</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- NOVAS CAMPANHAS -->
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Campanhas sugeridas · Agosto em diante</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+
+          <div class="camp-row new" style="grid-template-columns:1fr auto auto">
+            <div>
+              <div class="camp-name">BMTH · Collab G.Delvox</div>
+              <div class="camp-day">Produto exclusivo · ticket R$239 · maior AOV do catálogo</div>
+            </div>
+            <span class="tag tag-green">Agosto</span>
+            <div class="camp-roas roas-hot" style="font-size:13px">Ticket alto</div>
+          </div>
+
+          <div class="camp-row new" style="grid-template-columns:1fr auto auto">
+            <div>
+              <div class="camp-name">Guns N' Roses · Tour 2026</div>
+              <div class="camp-day">Contexto de turnê · público aquecido por shows · oportunidade sazonal</div>
+            </div>
+            <span class="tag tag-green">Agosto</span>
+            <div class="camp-roas roas-new" style="font-size:13px">Sazonal</div>
+          </div>
+
+          <div class="camp-row new" style="grid-template-columns:1fr auto auto">
+            <div>
+              <div class="camp-name">Deftones · VendaDireta</div>
+              <div class="camp-day">Produtos Casual + Oversized no catálogo · nicho fiel e engajado</div>
+            </div>
+            <span class="tag tag-gray">Setembro</span>
+            <div class="camp-roas roas-warm" style="font-size:13px">Nicho forte</div>
+          </div>
+
+          <div class="camp-row new" style="grid-template-columns:1fr auto auto">
+            <div>
+              <div class="camp-name">AC/DC · VendaDireta</div>
+              <div class="camp-day">Base de fãs ampla no Brasil · menor CPA estimado por volume de público</div>
+            </div>
+            <span class="tag tag-gray">Setembro</span>
+            <div class="camp-roas roas-warm" style="font-size:13px">Alto volume</div>
+          </div>
+
+          <div class="camp-row" style="grid-template-columns:1fr auto auto;border-color:rgba(147,197,253,.2);background:rgba(147,197,253,.04)">
+            <div>
+              <div class="camp-name" style="color:#93c5fd">Google Shopping · Busca por banda</div>
+              <div class="camp-day">Capturar buscas como "camiseta Linkin Park" · intenção de compra direta</div>
+            </div>
+            <span class="tag tag-gray">Q4 2026</span>
+            <div class="camp-roas" style="color:#93c5fd;font-size:13px">Novo canal</div>
+          </div>
+
+        </div>
+
+        <div class="card" style="margin-top:12px;background:rgba(229,57,53,.06);border-color:var(--red-border);padding:16px 20px">
+          <p style="font-size:12px;color:var(--gray)"><strong style="color:var(--white)">Critério para lançar uma nova banda:</strong> produto disponível em estoque, mínimo 3 criativos prontos antes de subir a campanha e budget de pelo menos R$15/dia para o algoritmo ter dados suficientes.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<script>
+const slides = Array.from(document.querySelectorAll('#deck .slide'));
+const total = slides.length;
+let cur = 0;
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+slides.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' on':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function updateChrome(){
+  document.getElementById('counter').textContent =
+    String(cur+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('on', i===cur));
+}
+
+function animateSlide(idx){
+  // Bar fills
+  slides[idx].querySelectorAll('.bar-fill').forEach(b => {
+    b.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      b.style.width = (b.dataset.w || 0) + '%';
+    }));
+  });
+  // Growth bars
+  slides[idx].querySelectorAll('.g-inner').forEach(b => {
+    b.style.height = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      b.style.height = (b.dataset.h || 0) + '%';
+    }));
+  });
+}
+
+function goTo(n){
+  if(n === cur) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('exit-left');
+  setTimeout(() => slides[cur].classList.remove('exit-left'), 550);
+  cur = ((n % total) + total) % total;
+  slides[cur].classList.add('active');
+  updateChrome();
+  animateSlide(cur);
+}
+
+document.getElementById('btn-next').onclick = () => goTo(cur+1);
+document.getElementById('btn-prev').onclick = () => goTo(cur-1);
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur+1);
+  if(e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(cur-1);
+});
+
+// Swipe support
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx) > 50) goTo(dx < 0 ? cur+1 : cur-1);
+});
+
+// Init
+updateChrome();
+animateSlide(0);
+</script>
+</body>
+</html>
